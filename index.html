@@ -176,6 +176,8 @@ button{border:0;border-radius:8px;padding:7px 9px;font-weight:700;cursor:pointer
 .celebration.level-15 .celebration-card{background:linear-gradient(145deg,#a934ad,#4e237c)}
 .celebration.level-20 .celebration-card{background:linear-gradient(145deg,#e67419,#b32537)}
 .celebration.level-25 .celebration-card{background:linear-gradient(145deg,#d9a514,#d43d49);box-shadow:0 0 70px #ffd85f99,0 24px 90px #0009}
+.celebration.level-50 .celebration-card,.celebration.level-55 .celebration-card{background:linear-gradient(145deg,#d9a514,#d43d49);box-shadow:0 0 70px #ffd85f99,0 24px 90px #0009}
+.celebration.level-56 .celebration-card{background:linear-gradient(145deg,#f7b733,#fc4a1a);border-color:#fff;box-shadow:0 0 110px #ffd85fcc,0 24px 90px #0009}
 .celebration-kicker{font-size:13px;font-weight:900;letter-spacing:.18em;opacity:.9}
 .celebration-title{margin:7px 0 5px;font-size:clamp(30px,9vw,54px);line-height:1.05;font-weight:1000;text-shadow:0 3px 12px #0005}
 .celebration-sub{font-size:15px;font-weight:800}.celebration-hint{margin-top:14px;font-size:11px;opacity:.72}
@@ -231,7 +233,7 @@ const map=L.map("map",{zoomControl:true}).setView([35.7214,139.7787],16);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
 const list=document.getElementById("list"),statusEl=document.getElementById("status"),shareStatus=document.getElementById("shareStatus"),markers=new Map(),bounds=L.latLngBounds([]),saved={},comments={},records={},rowRefs=new Map();
 const FACILITIES=["露天風呂","サウナ","ジェットバス","浴室TV","カラオケ","VOD","大型TV","マッサージチェア"];
-const MILESTONES=[10,15,20,25],MILESTONE_KEY=`uguisu_milestones_${ROOM_ID||"local"}`;
+const MILESTONES=[10,15,20,25,30,35,40,45,50,55,56],MILESTONE_KEY=`uguisu_milestones_${ROOM_ID||"local"}`;
 let initialSyncComplete=false,lastKnownDone=0;
 function setShareStatus(t,k=""){shareStatus.textContent=t;shareStatus.className="share-status"+(k?" "+k:"")}
 function markerIcon(id,done=false){return L.divIcon({className:"leaflet-div-icon",html:`<div class="marker-number ${done?"done":""}">${id}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}
@@ -241,11 +243,11 @@ function getSeenMilestones(){try{return new Set(JSON.parse(localStorage.getItem(
 function saveSeenMilestones(seen){localStorage.setItem(MILESTONE_KEY,JSON.stringify([...seen]))}
 function showCelebration(milestone){
   const overlay=document.createElement("div");overlay.className=`celebration level-${milestone}`;overlay.setAttribute("role","dialog");overlay.setAttribute("aria-label",`${milestone}件制覇のお祝い`);
-  overlay.innerHTML=`<div class="celebration-card"><div class="celebration-kicker">UGUISUDANI CONQUEST</div><div class="celebration-title">${milestone}件制覇<br>おめでとう！</div><div class="celebration-sub">${milestone>=25?"圧巻の快進撃！ゴールは目前！":milestone>=20?"ここからは伝説級！":milestone>=15?"勢いが止まらない！":"最初の大台を突破！"}</div><div class="celebration-hint">タップで閉じる</div></div>`;
-  const colors=["#ffd84d","#ff5c7a","#59d9ff","#8cff9d","#ffffff","#c88cff"],pieces=milestone>=25?64:milestone>=20?48:milestone>=15?38:28;
+  overlay.innerHTML=`<div class="celebration-card"><div class="celebration-kicker">${milestone>=56?"UGUISUDANI COMPLETE":"UGUISUDANI CONQUEST"}</div><div class="celebration-title">${milestone>=56?"全軒":milestone+"件"}制覇<br>おめでとう！</div><div class="celebration-sub">${milestone>=56?"鶯谷コンプリート！真の制覇者です！":milestone>=50?"残りわずか！伝説まであと一歩！":milestone>=40?"後半戦も快調！ゴールが見えてきた！":milestone>=30?"折り返しを突破！ここから後半戦！":milestone>=25?"圧巻の快進撃！折り返しはすぐそこ！":milestone>=20?"ここからは伝説級！":milestone>=15?"勢いが止まらない！":"最初の大台を突破！"}</div><div class="celebration-hint">タップで閉じる</div></div>`;
+  const colors=["#ffd84d","#ff5c7a","#59d9ff","#8cff9d","#ffffff","#c88cff"],pieces=milestone>=56?110:milestone>=50?88:milestone>=40?76:milestone>=25?64:milestone>=20?48:milestone>=15?38:28;
   for(let i=0;i<pieces;i++){const p=document.createElement("i");p.className="celebration-piece";p.style.cssText=`left:${Math.random()*100}%;--piece:${colors[i%colors.length]};--fall:${1.7+Math.random()*1.3}s;--delay:${Math.random()*.45}s;--rotate:${Math.random()*360}deg;--drift:${-70+Math.random()*140}px`;overlay.appendChild(p)}
-  if(milestone>=15){const bursts=milestone>=25?36:milestone>=20?26:18;for(let i=0;i<bursts;i++){const b=document.createElement("i");b.className="celebration-burst";const a=Math.random()*Math.PI*2,d=45+Math.random()*135;b.style.cssText=`--x:${12+Math.random()*76}%;--y:${10+Math.random()*48}%;--piece:${colors[i%colors.length]};--delay:${Math.random()*.55}s;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;overlay.appendChild(b)}}
-  let timer;const close=()=>{clearTimeout(timer);overlay.remove()};overlay.addEventListener("click",close,{once:true});document.body.appendChild(overlay);timer=setTimeout(close,milestone>=25?4200:3000)
+  if(milestone>=15){const bursts=milestone>=56?54:milestone>=50?44:milestone>=40?40:milestone>=25?36:milestone>=20?26:18;for(let i=0;i<bursts;i++){const b=document.createElement("i");b.className="celebration-burst";const a=Math.random()*Math.PI*2,d=45+Math.random()*135;b.style.cssText=`--x:${12+Math.random()*76}%;--y:${10+Math.random()*48}%;--piece:${colors[i%colors.length]};--delay:${Math.random()*.55}s;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;overlay.appendChild(b)}}
+  let timer;const close=()=>{clearTimeout(timer);overlay.remove()};overlay.addEventListener("click",close,{once:true});document.body.appendChild(overlay);timer=setTimeout(close,milestone>=56?6000:milestone>=25?4200:3000)
 }
 function maybeCelebrate(previous,current){if(current<=previous)return;const seen=getSeenMilestones(),crossed=MILESTONES.filter(n=>previous<n&&current>=n&&!seen.has(n));if(!crossed.length)return;crossed.forEach(n=>seen.add(n));saveSeenMilestones(seen);showCelebration(crossed[crossed.length-1])}
 function applyHotelState(id,state={}){id=Number(id);const row=rowRefs.get(id);if(!row)return;const checked=!!state.done,comment=state.comment||"";saved[id]=checked;comments[id]=comment;records[id]={...(records[id]||{}),...state,done:checked,comment};const cb=row.querySelector(".chk"),ta=row.querySelector(".comment"),day=row.querySelector(".day-type"),price=row.querySelector(".price"),room=row.querySelector(".room-number");cb.checked=checked;if(document.activeElement!==ta)ta.value=comment;if(document.activeElement!==day)day.value=state.dayType||"";if(document.activeElement!==price)price.value=state.price??"";if(document.activeElement!==room)room.value=state.roomNumber||"";const selected=new Set(Array.isArray(state.facilities)?state.facilities:[]);row.querySelectorAll(".facility").forEach(el=>el.checked=selected.has(el.value));row.classList.toggle("done",checked);const m=markers.get(id);if(m)m.setIcon(markerIcon(id,checked));updateProgress()}
